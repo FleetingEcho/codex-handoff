@@ -1,0 +1,52 @@
+{
+	"name": "@fleetingecho/codex-handoff",
+	"version": "1.0.0",
+	"description": "Automatic per-branch handoffs and reviewed project-wide knowledge for Codex, stored outside the repository and shared with pi-handoff.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/FleetingEcho/codex-handoff.git"
+	},
+	"homepage": "https://github.com/FleetingEcho/codex-handoff#readme",
+	"bugs": {
+		"url": "https://github.com/FleetingEcho/codex-handoff/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"files": [
+		"dist",
+		"src",
+		"hooks",
+		"skills",
+		".codex-plugin",
+		".agents",
+		"README.md",
+		"DESIGN.md",
+		"scripts"
+	],
+	"keywords": [
+		"codex",
+		"codex-plugin",
+		"handoff",
+		"memory",
+		"coding-agent"
+	],
+	"bin": {
+		"codex-handoff": "dist/main.js"
+	},
+	"//dependencies": "None at runtime: the plugin uses only the Node standard library and the `codex` CLI the user already has installed.",
+	"scripts": {
+		"build": "tsc && node scripts/postbuild.mjs",
+		"typecheck": "tsc --noEmit",
+		"check": "npm run typecheck && npm run build",
+		"prepublishOnly": "npm run check"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.0",
+		"typescript": "^5.9.0"
+	},
+	"engines": {
+		"node": ">=18"
+	}
+}

@@ -1,0 +1,27 @@
+{
+	"name": "codex-handoff",
+	"version": "1.0.0",
+	"description": "Persistent working memory for Codex: one automatically maintained handoff per git branch, plus reviewed project-wide knowledge injected on every branch.",
+	"author": {
+		"name": "FleetingEcho"
+	},
+	"homepage": "https://github.com/FleetingEcho/codex-handoff",
+	"repository": "https://github.com/FleetingEcho/codex-handoff",
+	"license": "MIT",
+	"keywords": ["handoff", "memory", "context", "branch", "knowledge"],
+	"skills": "./skills/",
+	"hooks": "./hooks/hooks.json",
+	"interface": {
+		"displayName": "Handoff",
+		"shortDescription": "Per-branch handoffs and reviewed project knowledge",
+		"longDescription": "Records each turn outside your repository, folds it into a per-branch handoff document in the background, and injects that document plus reviewed project-wide knowledge into every new session.",
+		"developerName": "FleetingEcho",
+		"category": "Productivity",
+		"capabilities": ["Write"],
+		"defaultPrompt": [
+			"Show the handoff status for this project",
+			"Refresh the branch handoff now",
+			"Review pending project knowledge suggestions"
+		]
+	}
+}
