@@ -9,20 +9,51 @@ This is a port of [`pi-handoff`](https://github.com/FleetingEcho/pi-handoff) and
 ## Install
 
 ```bash
-git clone https://github.com/FleetingEcho/codex-handoff.git ~/src/codex-handoff
-cd ~/src/codex-handoff && npm install && npm run build
-```
-
-Then register it as a local plugin marketplace:
-
-```bash
-codex plugin marketplace add ~/src/codex-handoff
+codex plugin marketplace add FleetingEcho/codex-handoff
 codex plugin add codex-handoff@codex-handoff
 ```
 
-Restart Codex. Requirements: Codex 0.147+ with the `hooks` feature enabled (`codex features list` should show `hooks … true`), Node 18+ on the `PATH` that hooks inherit, and a working `codex` CLI (the plugin reuses your existing login for its background summaries — no API key needed).
+Restart Codex. On the first launch after installing, Codex shows a hook review prompt — **you must trust the hooks or the plugin does nothing at all.** Codex marks them `New hook - review required` and skips every one until you approve; it will ask again whenever `hooks/hooks.json` changes (`Modified since last trusted`). Review the five entries, trust them, then ask Codex for "handoff status" to confirm it is live.
 
-Prefer not to use the plugin system? The hooks work standalone. Add them to `~/.codex/hooks.json` (or `<repo>/.codex/hooks.json`) by copying `hooks/hooks.json` and replacing `${PLUGIN_ROOT}` with the absolute path to your clone.
+For non-interactive runs (`codex exec` in scripts or CI), there is no prompt to answer, so hooks stay disabled unless you pass `--dangerously-bypass-hook-trust`.
+
+There is no build step: the compiled entry point ships in the repository, so the marketplace install is everything.
+
+**Requirements**
+
+- Codex 0.147 or newer, with the `hooks` feature enabled — `codex features list` should show `hooks … stable … true`.
+- Node 18 or newer, on the `PATH` that hook processes inherit.
+- The `codex` CLI itself — background summaries run through `codex exec`, reusing your existing login. No API key, no extra configuration. If `codex` is not on the hooks' `PATH`, set `CODEX_HANDOFF_CLI` to its absolute path.
+
+**Update**
+
+```bash
+codex plugin marketplace upgrade
+```
+
+Restart Codex to apply.
+
+**Uninstall**
+
+```bash
+codex plugin remove codex-handoff
+codex plugin marketplace remove codex-handoff
+```
+
+Your handoffs are not deleted — they live outside the plugin, under `~/.agent/agent-handoff/`. Remove that directory too if you want them gone.
+
+**From source**
+
+```bash
+git clone git@github.com:FleetingEcho/codex-handoff.git
+cd codex-handoff && npm install && npm run build
+codex plugin marketplace add ./           # or the absolute path
+codex plugin add codex-handoff@codex-handoff
+```
+
+**Without the plugin system**
+
+The hooks work standalone. Copy `hooks/hooks.json` into `~/.codex/hooks.json` (or `<repo>/.codex/hooks.json`) and replace `${PLUGIN_ROOT}` with the absolute path to your clone. You lose the bundled skill, so drive it through `node <clone>/dist/main.js <command>` directly.
 
 ## How memory is organized
 
@@ -115,7 +146,7 @@ Codex hooks are separate short-lived processes, so this port differs from the in
 
 **Injection.** pi rewrote the message array on every request. A hook cannot, so the documents are supplied at `SessionStart` and again on a prompt whenever a background refresh has changed them. `PostCompact` does not re-inject directly; it clears this session's injection marker so the next prompt re-injects through `UserPromptSubmit`, the path Codex definitely reads back as context.
 
-There is no status line: Codex has no plugin-contributed status line, and the pi extension did not use one either.
+There is no status line integration: Codex's status line exists but exposes only a fixed set of built-in items (model, cwd, branch, context usage, and so on) with no plugin-contributed slot. The pi extension did not use one either.
 
 ## Reliability
 
