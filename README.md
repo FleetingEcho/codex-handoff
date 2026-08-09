@@ -144,7 +144,7 @@ Codex hooks are separate short-lived processes, so this port differs from the in
 
 **Scheduling.** pi serialized refreshes in an in-process queue; here the queue is a lock file in the branch store with PID and age-based staleness detection. Refreshes run in a detached background process, so no hook ever blocks a turn, compaction, or quit. Events stay durable in `events.jsonl` regardless, so a skipped or failed refresh only delays a fold — it never loses material.
 
-**Injection.** pi rewrote the message array on every request. A hook cannot, so the documents are supplied at `SessionStart` and again on a prompt whenever a background refresh has changed them. `PostCompact` does not re-inject directly; it clears this session's injection marker so the next prompt re-injects through `UserPromptSubmit`, the path Codex definitely reads back as context.
+**Injection.** pi rewrote the message array on every request; hook context is *appended* to the conversation permanently instead, so it must be injected sparingly. The documents are supplied at `SessionStart`, and on a prompt only when this session carries no injection marker. `PostCompact` does not re-inject directly — it clears that marker, so the next prompt re-injects through `UserPromptSubmit`, the path Codex definitely reads back as context. Re-injecting on every change was measured at ~94k tokens of duplicated context across a 60-turn session, which then forces the very compaction that triggers more refreshes.
 
 There is no status line integration: Codex's status line exists but exposes only a fixed set of built-in items (model, cwd, branch, context usage, and so on) with no plugin-contributed slot. The pi extension did not use one either.
 
