@@ -1,6 +1,6 @@
 ---
 name: write-handoff
-description: Inspect, refresh, or hand off the persistent branch handoff and shared project knowledge. Use when the user asks for handoff status, wants the handoff refreshed or cleared, wants to pin a project rule, wants to review project-knowledge suggestions, or asks for a summary so another session can continue.
+description: Inspect, refresh, or hand off the persistent branch handoff and shared project knowledge. Use when the user asks for handoff status, wants the handoff refreshed or cleared, wants recording paused or resumed, wants to pin a project rule, wants to review project-knowledge suggestions, or asks for a summary so another session can continue.
 ---
 
 This project has a persistent, automatically maintained memory: one handoff document per git branch, plus reviewed project-wide knowledge and pinned rules. It lives **outside the repository**, under `~/.agent/agent-handoff/`, keyed by the project root's absolute path and the current branch.
@@ -21,6 +21,7 @@ node "$PLUGIN_ROOT/dist/main.js" <command>
 | `show` | Print the current handoff, project knowledge, and pins |
 | `flush` | Fold pending events into `handoff.md` now |
 | `clear` | Start a fresh handoff for a new task |
+| `pause` / `resume` | Stop and restart recording for this session. Only run these when the USER asks; while paused nothing is collected, and the existing documents keep being injected |
 | `pin <rule>` | Add a hard rule automated summaries may never rewrite |
 | `unpin <text>` | Remove a pinned rule |
 | `project` | Review pending project-knowledge suggestions |
