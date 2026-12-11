@@ -50,6 +50,8 @@ const callLlm = (systemPrompt, userText, timeoutMs, abortSignal) => new Promise(
     const args = [
         "exec",
         "--skip-git-repo-check",
+        // Keep summarizer runs out of the user's session list and history.
+        "--ephemeral",
         "--sandbox",
         "read-only",
         "--output-last-message",

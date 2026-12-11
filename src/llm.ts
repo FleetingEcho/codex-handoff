@@ -54,6 +54,8 @@ export const callLlm: LlmCaller = (systemPrompt, userText, timeoutMs, abortSigna
 		const args = [
 			"exec",
 			"--skip-git-repo-check",
+			// Keep summarizer runs out of the user's session list and history.
+			"--ephemeral",
 			"--sandbox",
 			"read-only",
 			"--output-last-message",

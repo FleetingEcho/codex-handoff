@@ -21,7 +21,7 @@ There is no build step: the compiled entry point ships in the repository, so the
 
 **Requirements**
 
-- Codex 0.147 or newer, with the `hooks` feature enabled — `codex features list` should show `hooks … stable … true`.
+- Codex 0.147 or newer (verified on 0.175), with the `hooks` feature enabled — `codex features list` should show `hooks … stable … true`.
 - Node 18 or newer, on the `PATH` that hook processes inherit.
 - The `codex` CLI itself — background summaries run through `codex exec`, reusing your existing login. No API key, no extra configuration. If `codex` is not on the hooks' `PATH`, set `CODEX_HANDOFF_CLI` to its absolute path.
 
