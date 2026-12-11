@@ -5,11 +5,13 @@
  * surfaces resolve the same store for the same directory.
  */
 
-import { runCli } from "./cli";
+import { cmdProjectRefresh, runCli } from "./cli";
+import { archiveStores, autoMaintenanceDue, DEFAULT_STALE_DAYS, findStaleStores, markMaintenanceRun, mergedBranches } from "./maintenance";
 import { readStdin, runHook, type HookInput } from "./hook";
 import { detectBranch, resolveProjectRoot } from "./git";
 import { isChildProcess } from "./llm";
 import { acquireRefreshLock, refreshNow } from "./refresh";
+import { recordRefresh } from "./refreshstatus";
 import { HandoffStore, migrateProjectKey } from "./store";
 
 /** Path this process was started from; background refreshes re-enter through it. */

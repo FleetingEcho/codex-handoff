@@ -56,6 +56,16 @@ codex plugin add codex-handoff@codex-handoff
 The hooks work standalone. Copy `hooks/hooks.json` into `~/.codex/hooks.json` (or `<repo>/.codex/hooks.json`) and replace `${PLUGIN_ROOT}` with the absolute path to your clone. You lose the bundled skill, so drive it through `node <clone>/dist/main.js <command>` directly.
 
 
+## Health, history, transfer and housekeeping
+
+All of these are subcommands of `node dist/main.js` (also available through the bundled skill):
+
+- `doctor [--live]` — checks the store, the `codex` binary, the hook declarations, a real hook run and the last background refresh. A failed refresh is recorded and shown in `status`; after two in a row a notice appears at session start.
+- `history`, `diff [n]`, `restore <n>` — every rewrite keeps the previous handoff; list, compare and bring one back (the replaced version is kept, so a restore is undoable). `status` also shows roughly how many tokens the next session start injects.
+- `export [file] [--branch-only]`, `import <file> [--dry-run] [--branch-only]` — move a branch handoff (and optionally project knowledge and pins) between machines or hosts. Bundles are shared with claude-handoff.
+- `prune [--days=30] [--apply]` — archives (never deletes) stores of git branches that no longer exist. Once a day a background refresh does this automatically and mines handoffs of branches already merged into the default branch for project-knowledge suggestions; set `CODEX_HANDOFF_AUTOPRUNE=0` to disable the automatic part.
+- If `~/.agent/agent-handoff` (or `CODEX_HANDOFF_DIR`) cannot be written, a private temp directory is used and you are told, instead of the plugin silently doing nothing.
+
 ## How memory is organized
 
 Three kinds of memory with different lifetimes:

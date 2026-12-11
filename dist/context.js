@@ -1,20 +1,37 @@
 "use strict";
 /**
- * Injector — builds the text handed back to Claude Code as additional context.
+ * Injector — builds the text handed back to Codex as additional context.
  *
  * The pi extension rewrote the message array on every request. A hook cannot do
  * that, so the same three documents are supplied as hook context at session
- * start (including the session Claude Code opens after a compaction) and again
+ * start (including the session Codex opens after a compaction) and again
  * on a prompt whenever a background refresh has changed them since.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.stripEmptySections = stripEmptySections;
 exports.buildInjection = buildInjection;
 const node_crypto_1 = require("node:crypto");
 const store_1 = require("./store");
+/** Drop headings that have no body: they cost tokens and say nothing. */
+function stripEmptySections(doc) {
+    const lines = doc.split("\n");
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+        if (/^#{1,6}\s/.test(lines[i])) {
+            let j = i + 1;
+            while (j < lines.length && lines[j].trim() === "")
+                j++;
+            if (j >= lines.length || /^#{1,6}\s/.test(lines[j]))
+                continue; // nothing under it
+        }
+        out.push(lines[i]);
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n");
+}
 /** Build the context block, or null when there is nothing worth injecting. */
 function buildInjection(store) {
-    const handoff = store.readHandoff();
-    const projectKnowledge = store.readProjectKnowledge();
+    const handoff = stripEmptySections(store.readHandoff());
+    const projectKnowledge = stripEmptySections(store.readProjectKnowledge());
     const pins = store.pinnedNotes();
     if (!store_1.HandoffStore.hasRealContent(handoff) && !store_1.HandoffStore.hasRealContent(projectKnowledge) && pins.length === 0)
         return null;
@@ -29,7 +46,7 @@ function buildInjection(store) {
         ? `\n\n<project-knowledge file="${store.projectDocPath}">\n${projectForContext}\n</project-knowledge>`
         : "";
     const pinned = pins.length ? `\n\n<pinned-rules>\n${pins.join("\n")}\n</pinned-rules>` : "";
-    const text = `The branch handoff and shared project knowledge follow. The branch handoff describes current task state. Project knowledge describes durable architecture, conventions, workflows, decisions, and pitfalls shared by every branch. Pinned rules are user-managed hard constraints. Use all three as authoritative prior context; do not confuse project-wide knowledge with current branch progress.
+    const text = `Prior context. Branch handoff = current task state; project knowledge = durable facts shared by all branches; pinned rules = hard constraints. Treat all as authoritative; do not confuse project knowledge with branch progress.
 
 <branch-handoff file="${store.handoffPath}">
 

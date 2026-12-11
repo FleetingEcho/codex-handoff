@@ -13,7 +13,9 @@ import { buildInjection } from "./context";
 import { isPausedForSession, readHookState, updateHookState } from "./hookstate";
 import { isChildProcess } from "./llm";
 import { pendingStats, shouldAutoRefresh, spawnBackgroundRefresh } from "./refresh";
-import { HandoffStore, migrateProjectKey } from "./store";
+import { suggestionNotice } from "./maintenance";
+import { readRefreshStatus } from "./refreshstatus";
+import { HandoffStore, migrateProjectKey, storeHomeFallback } from "./store";
 import { collectSince } from "./transcript";
 
 /** The subset of the hook payload this plugin uses. */
