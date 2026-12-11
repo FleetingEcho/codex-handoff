@@ -8,7 +8,7 @@
  */
 
 import { dirname } from "node:path";
-import { detectBranch, resolveProjectRoot } from "./git";
+import { detectBranch, isInGitRepo, resolveProjectRoot } from "./git";
 import { buildInjection } from "./context";
 import { isPausedForSession, readHookState, updateHookState } from "./hookstate";
 import { isChildProcess } from "./llm";
@@ -100,6 +100,10 @@ export async function runHook(input: HookInput, entry: string): Promise<void> {
 
 	const event = input.hook_event_name ?? "";
 	const cwd = input.cwd || process.cwd();
+	// Outside a git repo (~, Desktop, /tmp, scratch folders) there is no branch
+	// to hand off and nothing worth remembering; recording there only litters
+	// the store with empty projects. Set CODEX_HANDOFF_ALLOW_NON_GIT=1 to opt in.
+	if (!process.env.CODEX_HANDOFF_ALLOW_NON_GIT && !isInGitRepo(cwd)) return;
 	const { store } = openStore(cwd);
 	// A user-requested pause mutes RECORDING only. Injection still runs below,
 	// so the agent keeps reading the documents it must not currently write.
@@ -107,6 +111,11 @@ export async function runHook(input: HookInput, entry: string): Promise<void> {
 
 	switch (event) {
 		case "SessionStart": {
+			// Material left behind by an earlier session whose SessionEnd never ran
+			// (terminal closed, crash) would otherwise wait for the 20-turn
+			// threshold, so a short project never gets a handoff. Fold it now,
+			// detached, so the injection below is not delayed.
+			if (!paused && pendingStats(store).turns > 0) spawnBackgroundRefresh(cwd, entry);
 			const injection = buildInjection(store);
 			if (!injection) return;
 			emitContext("SessionStart", injection.text);

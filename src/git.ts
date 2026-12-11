@@ -30,6 +30,21 @@ function findGitRoot(cwd: string): string | null {
 	}
 }
 
+/**
+ * Whether `cwd` is inside a git repo or worktree. Same two-step check as
+ * `resolveProjectRoot`: the cheap `.git` walk first, `git rev-parse` only for
+ * the exotic GIT_DIR / GIT_WORK_TREE setups the walk cannot see.
+ */
+export function isInGitRepo(cwd: string): boolean {
+	if (findGitRoot(cwd)) return true;
+	try {
+		execSync("git rev-parse --show-toplevel", { cwd, stdio: "ignore", timeout: 2000 });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 /** cwd -> project root cache: repo membership of a directory doesn't change mid-process. */
 const projectRootCache = new Map<string, string>();
 

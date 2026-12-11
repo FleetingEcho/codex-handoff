@@ -150,6 +150,7 @@ All optional, read from the environment of the Codex process:
 | `CODEX_HANDOFF_THRESHOLD_CHARS` | `24000` | Character safety valve for unusually large turns |
 | `CODEX_HANDOFF_TIMEOUT_MS` | `180000` | Timeout for one summarization call |
 | `CODEX_HANDOFF_DEBUG` | unset | Log hook and refresh activity to stderr |
+| `CODEX_HANDOFF_ALLOW_NON_GIT` | unset | Also record in directories that are not inside a git repo (skipped by default) |
 
 ## How it works
 

@@ -86,12 +86,23 @@ async function runHook(input, entry) {
         return;
     const event = input.hook_event_name ?? "";
     const cwd = input.cwd || process.cwd();
+    // Outside a git repo (~, Desktop, /tmp, scratch folders) there is no branch
+    // to hand off and nothing worth remembering; recording there only litters
+    // the store with empty projects. Set CODEX_HANDOFF_ALLOW_NON_GIT=1 to opt in.
+    if (!process.env.CODEX_HANDOFF_ALLOW_NON_GIT && !(0, git_1.isInGitRepo)(cwd))
+        return;
     const { store } = openStore(cwd);
     // A user-requested pause mutes RECORDING only. Injection still runs below,
     // so the agent keeps reading the documents it must not currently write.
     const paused = (0, hookstate_1.isPausedForSession)((0, node_path_1.dirname)(store.root), input.session_id);
     switch (event) {
         case "SessionStart": {
+            // Material left behind by an earlier session whose SessionEnd never ran
+            // (terminal closed, crash) would otherwise wait for the 20-turn
+            // threshold, so a short project never gets a handoff. Fold it now,
+            // detached, so the injection below is not delayed.
+            if (!paused && (0, refresh_1.pendingStats)(store).turns > 0)
+                (0, refresh_1.spawnBackgroundRefresh)(cwd, entry);
             const injection = (0, context_1.buildInjection)(store);
             if (!injection)
                 return;

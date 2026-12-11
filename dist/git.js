@@ -6,6 +6,7 @@
  * same store directory for the same checkout and can read each other's work.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.isInGitRepo = isInGitRepo;
 exports.resolveProjectRoot = resolveProjectRoot;
 exports.detectBranch = detectBranch;
 exports.activeGitBranches = activeGitBranches;
@@ -32,6 +33,22 @@ function findGitRoot(cwd) {
         if (parent === dir)
             return null;
         dir = parent;
+    }
+}
+/**
+ * Whether `cwd` is inside a git repo or worktree. Same two-step check as
+ * `resolveProjectRoot`: the cheap `.git` walk first, `git rev-parse` only for
+ * the exotic GIT_DIR / GIT_WORK_TREE setups the walk cannot see.
+ */
+function isInGitRepo(cwd) {
+    if (findGitRoot(cwd))
+        return true;
+    try {
+        (0, node_child_process_1.execSync)("git rev-parse --show-toplevel", { cwd, stdio: "ignore", timeout: 2000 });
+        return true;
+    }
+    catch {
+        return false;
     }
 }
 /** cwd -> project root cache: repo membership of a directory doesn't change mid-process. */
